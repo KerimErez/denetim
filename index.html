@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><title>Mağaza Denetim Raporu</title>
+<meta name="claude:search" content="Telefon için mağaza denetim raporu aracı. Başlıkları doldurunca kesintileri ve toplam puanı otomatik hesaplar, düz metin rapor üretir, kopyalar veya Mail’de açar. Denetim formu, puanlama, rapor oluşturucu.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Outfit:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef3f8,#0b1726);--cd:light-dark(#fff,#12233b);--fl:light-dark(#f3f7fb,#0d1b2f);--ink:light-dark(#10223a,#e6eef7);--mu:light-dark(#5b6b7f,#94a7be);--bd:light-dark(#d5e0ea,#233a5c);--sky:#4fb3e8;--or:#ff7a1a;--ok:light-dark(#157a4c,#45d08f);--okb:light-dark(#e4f4ec,#123a2b);--orb:light-dark(#fff0e5,#3a2412);--ort:light-dark(#b4500c,#ffa463)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,-apple-system,system-ui,sans-serif;padding-bottom:calc(92px + env(safe-area-inset-bottom,0px));overflow-x:clip}
+input,textarea,button{font:inherit;color:inherit}
+input,textarea{width:100%;background:var(--fl);border:1px solid var(--bd);border-radius:12px;padding:11px 12px;margin-top:8px;font-size:16px}
+textarea{resize:vertical}
+input:focus,textarea:focus,button:focus-visible,summary:focus-visible{outline:3px solid var(--sky);outline-offset:1px}
+.w0{max-width:680px;margin:0 auto;padding:0 16px}
+h2{font:600 22px/1.15 Outfit,Inter,sans-serif;margin:28px 0 10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 16px;border-radius:12px;border:0;background:var(--fl);color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;cursor:pointer}
+.btn.g{border:1px solid var(--bd)}
+.btn.p{background:var(--or);color:#10223a}
+</style></head><body>
+<header class="hb"><div class="w0">
+<h1>Mağaza denetimi</h1>
+<div class="sc"><span id="hs"></span><span id="hm"></span></div>
+<p id="hn"></p>
+<div class="pb"><div id="hp"></div></div>
+<div class="mi"><input id="store" placeholder="Mağaza adı" aria-label="Mağaza adı"><label class="cw"><span aria-hidden="true">5</span><input id="code" placeholder="___" aria-label="Mağaza kodu, 5 ile başlar, son 3 rakam" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off"></label><input id="date" type="date" aria-label="Tarih"></div>
+</div></header>
+<style>
+.hb{background:var(--sky);color:#10223a;padding:calc(18px + env(safe-area-inset-top,0px)) 0 20px}
+.hb h1{font:600 30px/1.05 Outfit,Inter,sans-serif;margin:0 0 12px}
+.sc{display:flex;align-items:baseline;gap:6px}
+#hs{font:600 56px/1 Outfit,Inter,sans-serif}#hm{font:600 22px Outfit,Inter,sans-serif;opacity:.7}
+#hn{font-size:15px;font-weight:600;margin:6px 0 12px}
+.pb{height:8px;background:rgba(16,34,58,.18);border-radius:9px;overflow:hidden}
+#hp{height:100%;background:#10223a;width:100%;transition:width .3s}
+.mi{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:16px}
+#store{grid-column:1/-1}
+.mi>input,.cw{height:50px;border-radius:12px}
+.cw{display:flex;align-items:baseline;background:#fff;padding:0 12px;cursor:text}
+.cw span,#code{font:600 16px/50px Inter,-apple-system,system-ui,sans-serif;letter-spacing:.04em;color:#10223a}
+#code{flex:1;height:50px;padding:0;border:0;background:transparent;border-radius:0;outline:none}
+.cw:focus-within{outline:3px solid #10223a;outline-offset:1px}
+#date{-webkit-appearance:none;appearance:none;display:block;padding:0 12px;line-height:50px;text-align:left}
+#date::-webkit-date-and-time-value{text-align:left;margin:0}
+.mi input{background:#fff;border-color:#fff;color:#10223a;margin:0;color-scheme:light}
+</style>
+<main class="w0">
+<style>
+#list{margin-top:16px}
+.cd{background:var(--cd);border:1px solid var(--bd);border-radius:16px;margin-bottom:10px;overflow:hidden}
+.hd{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;min-height:58px;cursor:pointer}
+.hd:focus-visible{outline:3px solid var(--sky);outline-offset:-3px}
+.hd b{flex:1;font-weight:600;font-size:16px;line-height:1.3}
+.no{flex:none;width:28px;height:28px;border-radius:50%;background:var(--fl);color:var(--mu);font:600 13px/28px Inter,sans-serif;text-align:center}
+.cd.lo .no{background:var(--or);color:#10223a}
+.bg{flex:none;font-weight:600;font-size:14px;padding:4px 10px;border-radius:99px;background:var(--okb);color:var(--ok)}
+.cd.lo .bg{background:var(--orb);color:var(--ort)}
+.chv{flex:none;width:9px;height:9px;border-right:2px solid var(--mu);border-bottom:2px solid var(--mu);transform:translateY(-3px) rotate(45deg);transition:transform .2s;margin-right:2px}
+.cd.op .chv{transform:translateY(2px) rotate(-135deg)}
+.bd{display:none;padding:0 14px 16px;border-top:1px solid var(--bd)}
+.cd.op .bd{display:block}
+.kd{margin:12px 0 0;background:var(--fl);border-radius:12px;padding:10px 12px}
+.kd summary{font-weight:600;font-size:14px;color:var(--mu);cursor:pointer;min-height:24px}
+.kl{margin:8px 0 0;padding-left:18px;color:var(--mu);font-size:14px}.kl li{margin:4px 0}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--fl);border:1px solid var(--bd);border-radius:12px;padding:4px;margin-top:12px}
+.sg button{min-height:44px;border:0;border-radius:9px;background:transparent;font-weight:600;color:var(--mu);cursor:pointer}
+.sg button.on{background:var(--ok);color:#fff}
+.sg button.on[data-a=bl]{background:var(--or);color:#10223a}
+.lb{display:block;font-size:14px;color:var(--mu);margin-top:12px}
+.cd.b .oki{display:none}
+.fd{display:none}.cd.b .fd{display:block}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px}
+.row>span{font-size:15px}
+.st{display:flex;align-items:center;gap:6px;flex:none}
+.st button{width:44px;height:44px;border-radius:12px;border:1px solid var(--bd);background:var(--fl);font-size:22px;line-height:1;cursor:pointer}
+.st span{min-width:32px;text-align:center;font:600 19px Outfit,Inter,sans-serif}
+.phw{margin-top:10px}
+.fb{position:relative;width:100%;gap:8px;overflow:hidden}
+.fb svg{width:20px;height:20px;flex:none}
+.fi{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.tn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.tn:not(:empty){margin-top:8px}
+.th{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--fl)}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th button{position:absolute;top:4px;right:4px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(5,12,24,.7);color:#fff;font-size:18px;line-height:1;cursor:pointer}
+.pm{color:var(--ort);font-size:14px;font-weight:600;margin-top:6px}.pm:empty{display:none}
+.pc{display:block;font-size:13px;font-weight:600;color:var(--mu);margin-top:2px}.pc:empty{display:none}
+.au{color:var(--mu);font-size:14px;margin-top:8px}
+.au:empty,.w:empty{display:none}
+.w{color:var(--ort);font-size:14px;font-weight:600;margin-top:8px}
+</style>
+<div id="list"></div>
+<style>
+#pv{background:#fff;border:1px solid var(--bd);border-radius:16px;padding:12px;color:#1a1d21}
+.dt summary{color:var(--mu);font-size:14px;cursor:pointer;padding:12px 0 4px}
+#out{height:240px;font:13px/1.45 ui-monospace,Menlo,monospace}
+.rcp{color:var(--mu);font-size:14px;margin:16px 0 0}
+.rcp a{color:var(--ink);font-weight:600}.rcp span{user-select:all;color:var(--ink);font-weight:600;overflow-wrap:anywhere}
+#rs{margin:16px 0 8px;width:100%}#dm{width:100%;margin:0 0 24px;color:var(--mu);font-weight:400}
+</style>
+<h2>Rapor önizleme</h2>
+<div id="pv"></div>
+<details class="dt"><summary>Düz metin hâli</summary><textarea id="out" readonly aria-label="Düz metin rapor"></textarea></details>
+<p class="rcp"><b>Gönder</b> raporu kopyalar ve “Denetim” kestirmesini açar: fotoğrafları seç, Mail açılınca gövdeye yapıştır.<br>Kestirme açılmazsa: <a id="mlf" target="_blank" rel="noopener">fotoğrafsız mail aç</a> (alıcıyı Mail’de seçersin)</p>
+<button class="btn g" id="rs">Yeni rapor (yazılanları sıfırla)</button>
+<button class="btn g" id="dm">Test için örnek rapor doldur</button>
+</main>
+<style>
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--cd);border-top:1px solid var(--bd);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}
+.bi{max-width:680px;margin:0 auto;display:flex;gap:8px;align-items:center}
+.bt{flex:1;line-height:1.15}.bt small{display:block;font-size:12px;color:var(--mu)}
+#tot{font:600 22px Outfit,Inter,sans-serif;white-space:nowrap}
+#md{position:fixed;inset:0;background:rgba(5,12,24,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+#md[hidden]{display:none}
+.mb{background:var(--cd);border-radius:18px;padding:20px;max-width:360px;width:100%}
+.mb b{font:600 20px Outfit,Inter,sans-serif}.mb p{color:var(--mu);margin:8px 0 18px}
+.ma{display:flex;gap:8px}.ma .btn{flex:1}
+#my{background:#d92d20;color:#fff}
+</style>
+<div id="md" role="dialog" aria-modal="true" aria-labelledby="mt" hidden><div class="mb"><b id="mt">Sıfırlansın mı?</b><p id="mp">Mağaza adı, kodu, fotoğraflar ve tüm başlıklara yazdıkların silinecek, tarih bugüne döner. Bu işlem geri alınamaz.</p><div class="ma"><button class="btn g" id="mn">Vazgeç</button><button class="btn" id="my">Evet, sıfırla</button></div></div></div>
+<div class="bar"><div class="bi"><div class="bt"><small>Toplam puan</small><span id="tot"></span></div><button class="btn g" id="cp">Kopyala</button><a class="btn p" id="ml" target="_blank" rel="noopener" href="shortcuts://run-shortcut?name=Denetim">Gönder</a></div></div>
+<script>
+const MAIL='';
+const S=[
+{t:'Ürün Afişleri ve Teşhir',m:3,ok:'Cam afişleri günceldir. Haftalık aksiyon ürünleri kasa bölgesinde sergilenmektedir.'},
+{t:'Raf ve Reyon Düzeni',m:5,ok:'Reyon dizilimi düzenlidir.'},
+{t:'Manav Reyon Düzeni',m:2},
+{t:'Mağaza İçi Genel Düzen',m:2},
+{t:'Etiket/Fiyat Kontrolleri',m:6,c:[{l:'Etiket eksikliği',r:[[4,2]]},{l:'Fiyat hatası',r:[[2,3]]}]},
+{t:'Satış Alanı Temizlik Kontrolleri',m:3},
+{t:'Ürün SKT Kontrolü',m:5,lines:1,tw:1000,pre:'Skt kontrolünde',ph:'Her satıra bir ürün:\n1023478 5 adet lezita tavuk bonfile 17.12',c:[{l:'Kalem',r:[[1,2],[2,3],[3,4],[7,5]],w:7}]},
+{t:'Satış Niteliğini Yitirmiş Ürün Kontrolü',m:4,lines:1,tw:1000,pre:'Nitelik kontrolünde',ph:'Her satıra bir ürün',c:[{l:'Kalem',r:[[4,2],[7,4]],w:8}]},
+{t:'Taze Ekmek Bulunurluğu',m:1},
+{t:'Tatbak Ürün Bulunurluğu',m:2,c:[{l:'Sıfır ürün',r:[[4,1]],w:7},{l:'Siparişi verilmemiş',r:[[3,1]],w:5}],ph:'Ürün adları'},
+{t:'Haket Ürün Bulunurluğu',m:2,c:[{l:'Sıfır ürün',r:[[5,1]],w:8},{l:'Siparişi verilmemiş',r:[[3,1]],w:5}],ph:'Ürün adları'},
+{t:'Manav Ürün Bulunurluğu',m:3,c:[{l:'Sıfır ürün',r:[[5,1]],w:7},{l:'Siparişi verilmemiş',r:[[3,2]],w:5}],ph:'Ürün adları'},
+{t:'Fifo/Koli Kapak Açılım Kontrolü',m:1,c:[{l:'Koli kapak açılımı yapılmamış',r:[[4,1]]}],ok:'Fifo/koli kapak kontrolünde problem görülmemiştir.'},
+{t:'Depo ve Ofis/Mutfak Kontrolleri',m:3},
+{t:'Personel Görünümü',m:1},
+{t:'Müşteri İlişkileri',m:2,who:1},
+{t:'Mağaza Demirbaşları',m:1},
+{t:'Soğutma/Isıtma Ünitelerinin Kontrolü',m:3},
+{t:'Mimari Problemler ve Cihaz Arızaları',m:1},
+{t:'İSG Riski Oluşturan Durumlar',m:2},
+{t:'Mağaza Güvenlik Prosedürü Uygulaması',m:1},
+{t:'Çelik Kasa/Ara Pos Sayım Kontrolü',m:2,kasa:1},
+{t:'Diğer Tespitler',m:2}
+];
+const K=[
+['Insert ürünleri satış alanında mı, teşhirleri uygun mu? (1)','Haftalık aksiyon ürünleri kasa bölgesinde mi? (1)','Cam afiş güncel mi? (1) Afişler varsa sıralaması doğru mu? Afiş önleri kapatılmış mı? (0,5)'],
+['Her bulgu 1 puan','Reyon dizilimleri planograma uygun ve düzenli mi? (3) Uygun olmayan her reyon için planogramdan -1','Satış alanında olması gereken ürünlerden depo, ofis vb. alanlarda bekleyen var mı?','Kasa üzerinde soğuk zincir ürün satışı yapılıyor mu?','Mağazanın mimari problemli olup olmadığını kontrol etmeyi unutma!'],
+['Manav düzen ve görünümü (2)','Tezgah ayıklaması yapılmış mı, nitelik problemi var mı? (1)','Zemin ve raf temizliği yapılmış mı? (1)','Genel künye problemi var mı? (1)','Çıkma reyonu düzenli ve temiz mi? (0,5)'],
+['Her bulgu 0,5 puan','Alışveriş arabaları yeterli, temiz ve ulaşılabilir mi?','Poşet ve temiz eldiven bulunuyor mu?','Sevkiyat paletleri uzun süreli mağaza içinde bekliyor mu? Ürünler zemine temas ediyor mu?','Boş karton koliler (mavi kutu vb.) mağaza içinde bekletiliyor mu? Mümkün olduğunca boş ve uygun konumda durmalı','Temizlik gereçleri kullanım dışı zamanlarda görüş alanında bırakılıyor mu?','Ve benzeri problemler'],
+['4 ve üzeri etiket eksikliği veya ters çevrilmiş etiket: -2','Etiketler uygun konumlandırılmış mı? Bir ürünün birden fazla farklı fiyatlı etiketi var mı? -1','Promosyon etiketlerinde eksik var mı? -1','2 ve üzeri fiyat hatası: -3'],
+['Her bulgu 0,5 puan','Ön cephe, kompozit panel, tente, mağaza zemini, reyon rafları, ekmek dolabı, AHT dolaplar, sütlük dolabı vb.'],
+['1 kalem -2, 2 kalem -3, 3-6 kalem -4, 7 kalem ve üzeri -5','Kontroller SKT takvimine göre yapılır','7 kalem ve/veya 1000 TL üzeri tespitte bulgu kaydı açılır'],
+['4 kalem ve üzeri tespit -2, 7 kalem ve üzeri -4','8 kalem ve/veya 1000 TL üzeri tespitte bulgu kaydı açılır'],
+['Ekmek teslim formunda sabah sevkiyatı 09:30’dan sonraya kalmış mı? (0,5)','Son sevkiyat 14:00’ten önce mi yapılmış? (0,5)','Taze ekmek formunu doldur'],
+['4 ve üzeri sıfır ürün: 1 puan (7 ve üzeri bulgu kaydı)','3 ve üzeri sipariş eksikliği: 1 puan (5 ve üzeri bulgu kaydı)','Mağazanın sipariş günlerini kontrol et!'],
+['5 ve üzeri sıfır ürün: 1 puan (8 ve üzeri bulgu kaydı)','3 ve üzeri sipariş eksikliği: 1 puan (5 ve üzeri bulgu kaydı)','2 gün öncesinden bakılır. Uzak bölgelerde Ms-Msy sorulup ona göre sipariş gününe bakılır'],
+['Aktif ürün listesinde 5 kalem ve üzeri ürün sıfır ise -1 (7 ve üzeri bulgu kaydı)','3 kalem ve üzeri sıfır ürün siparişi verilmediyse -2 (5 üzeri bulgu kaydı)','1 gün öncesinden bakılır. Uzak bölgelerde Ms-Msy sorulup ona göre sipariş gününe bakılır'],
+['Toplamda 4 tespit: -1 puan'],
+['Düzen, temizlik ve ürün muhafaza koşulları uygun mu? Her bulgu 0,5','Depoda fırın, tost-kahve makinesi vb. var mı? -2','Fişsiz ürün tüketimi: -1'],
+['Her problem 0,5 puan','Tüm personeller güncel kurumsal kıyafet giyiyor mu?','Saat 17:00 sonrasında ofiste uzun süreli bekleyen personel var mı?','Personeller hijyen kurallarına uyuyor mu?','Çalışma alanında kurallara uygun hareket ediyorlar mı? (telefon kullanımı, yeme-içme vb.)'],
+['Karşılama uğurlama prosedürü uygulanıyor mu? -1','Mağazada müşteriye yardımcı olunuyor mu?','Sıcak satış yapılıyor mu?','Kasada müşteri bekletiliyor mu? Her problem 0,5 (en fazla -1)'],
+['Kullanıcı kaynaklı demirbaş hasarları mevcut mu? Mağaza demirbaşlarının konumu uygun mu? (1)'],
+['Dolap dereceleri kontrolü: -0,5','Grup motoru ve klima kafes kilitleri: -0,5','Grup motor temizliği: -0,5','Dolap dereceleri kontrol edilip kasiyer defterinde takip ediliyor mu? -0,5','Klimalar genelge talimatlarına uygun çalıştırılıyor mu? (0-5°C arasında kış max. 27°C ve yaz min. 22°C) -1'],
+['Satış, imaj ve ürün kaybına neden olabilecek durumlar özellikle raporlanmalı: -1'],
+['Her tespit 0,5 puan','Ocak ve kettle altı tehlikeli yükseltme yapılmış mı? (koli vb.)','Açık elektrik kablosu var mı?','Yangın söndürme tüpleri uygun mu?','Piknik tüpü kullanılıyor mu?','Asansör kapı emniyeti çalışıyor mu?','Jeneratör bacası dışarıya bağlı mı?','İş güvenliği kapsamında diğer tespitler','Ecza dolabı / ilk yardım çantası var mı, malzemeler eksik mi, kullanıma uygun mu?'],
+['Her problem 0,5 puan','Depo ve ofis kapıları, kamera kayıt kabini açıkta mı?','Açıkta bekleyen, içinde para olan POS vb. var mı?'],
+['Çelik kasa 20 TL ve üzeri fark: -1','200 TL ve üzeri kayıtlı kasa açığı varsa tediyesi mevcut mu?','BS kasa saymışsa imzalı olmalı ve 2 gün içinde evrak düzenlenmeli: -1','Ara pos sayımı'],
+['Havuz dolap kullanım verimliliği: -1','Haket/manav envanter sayım problemleri: -1']
+];
+[1,1,1,.5,0,.5,0,0,.5,0,0,0,0,.5,.5,.5,1,.5,1,.5,.5,0,1].forEach((p,i)=>{if(p)S[i].pf=p});
+const O=['Cam afişleri günceldir. Haftalık aksiyon ürünleri kasa bölgesinde sergilenmektedir.','Reyon dizilimi düzenlidir.','Manav reyonu düzenli ve temizdir, tezgah ayıklaması yapılmıştır.','Mağaza içi genel düzen olumludur.','Etiket eksikliği ve fiyat hatası görülmemiştir.\nMS','Satış alanı temizdir.','Skt kontrolünde tarihi geçmiş ürüne rastlanmamıştır.','Satış niteliğini yitirmiş ürüne rastlanmamıştır.','Taze ekmek formu güncel tutulmaktadır.','Tatbak ürünlerin bulunurluğu ve siparişleri uygundur.','Haket ürünlerin bulunurluğu ve siparişleri uygundur.','Manav ürünlerin bulunurluğu ve siparişleri uygundur.','Fifo/koli kapak kontrolünde problem görülmemiştir.','Depo ve ofis/mutfak düzenli ve temizdir, ürün muhafaza koşulları uygundur.','Personel görünümü olumludur.','Müşteri karşılama uğurlama prosedürü uygulanmaktadır.\nSıcak satış önerisi yapılmaktadır.','Kullanıcı kaynaklı demirbaş hasarı yoktur, demirbaşların konumu uygundur.','Olumlu.','Mimari problem veya cihaz arızası görülmemiştir.','İSG riski oluşturan durum görülmemiştir.','Olumlu.','Çelik kasa ve ara pos sayımında fark görülmemiştir.','Havuz dolap kullanımı verimlidir.'];
+O.forEach((x,i)=>{S[i].ok=x});
+const Lb=t=>(t||'').split('\n').filter(x=>x.trim()&&!/\([^)]*bilgi[^)]*\)/.test(x.toLocaleLowerCase('tr'))).length;
+S[4].tpl='et';S[4].c[0].src='n1';S[4].c[1].src='n2';S[4].ta=[{k:'n1',ph:'Etiketi olmayan ürünler (her satıra bir ürün)'},{k:'n2',ph:'Fiyatı hatalı ürünler (her satıra bir ürün)'}];
+[[9,'Tatbak ürün bulunurluğu','\n'],[10,'Haket ürün bulunurluğu','\n'],[11,'Manav ürün bulunurluğu','\n\n']].forEach(([i,l,sep])=>{S[i].tpl='sf';S[i].lbl=l;S[i].sep=sep;S[i].c[0].src='note';S[i].c[0].man=1;S[i].c[1].src='sip';S[i].c[1].man=1;S[i].c[1].ph='Siparişi verilmemiş ürünler (her satıra bir ürün)';S[i].ta=[];S[i].c[0].wl=S[i].c[0].l;S[i].c[0].l='Bulunurluk';S[i].ph='Sıfır olan ürünler (her satıra bir ürün)'});
+const $=s=>document.querySelector(s),fm=n=>String(n).replace('.',','),num=v=>parseFloat(String(v).replace(',','.'))||0;
+const L=t=>t.split('\n').filter(x=>x.trim()).length;
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+let st={store:'',date:today(),s:{}};
+try{const x=localStorage.getItem('dn1');if(x)st=JSON.parse(x)}catch(e){}
+st.date=today();
+const z=i=>st.s[i]||(st.s[i]={b:0,c:[],note:'',tutar:'',man:0});
+const r2=x=>Math.round(x*100)/100,sg=x=>(x>0?'+':'')+fm(r2(x));
+function kasa(q){if([q.sis,q.def,q.say].some(x=>x===undefined||String(x).trim()===''))return{d:0,t:'',n:''};const sis=num(q.sis),def=num(q.def),say=num(q.say),f1=r2(say-def),f2=r2(sis-def),a=f1<=-20?1:0,b=Math.abs(f2)>=20?1:0;
+return{d:a+b,t:'Fark '+sg(f1)+' TL dir. Sistem bakiyesi '+fm(r2(sis))+' TL dir. Kasa defteri bir önceki gün '+fm(r2(def))+' TL ile bağlanmıştır. Yapılan fiziki sayım '+fm(r2(say))+' TL dir.',n:'defter-sayım farkı '+sg(f1)+' TL: '+(a?'-1':'0')+', sistem-defter farkı '+sg(f2)+' TL: '+(b?'-1':'0')}}
+function calc(i){const s=S[i],q=z(i),o={d:0,ns:[],w:[]};if(s.kasa){o.kz=kasa(q);o.d+=o.kz.d}if(!q.b&&!s.kasa)return o;
+(s.c||[]).forEach((c,j)=>{const n=s.lines?Lb(q.note):(c.src?(c.man&&q.c[j]!=null?+q.c[j]||0:Lb(q[c.src])):(+q.c[j]||0));o.ns.push(n);let r=0;c.r.forEach(([a,b])=>{if(n>=a)r=b});o.d+=r;if(c.w&&n>=c.w)o.w.push((c.wl||c.l)+' '+n+' kalem: bulgu kaydı açılmalı')});
+if(s.tw&&num(q.tutar)>=s.tw)o.w.push('Tutar '+s.tw+' TL ve üzeri: bulgu kaydı açılmalı');
+if(s.pf){o.k=q.note.split('\n').filter(x=>x.trim()&&!/\([^)]*bilgi[^)]*\)/.test(x.toLocaleLowerCase('tr'))).length;o.a=o.k*s.pf;o.d+=o.a}
+o.d=Math.max(0,Math.min(s.m,o.d+Math.max(0,+q.man||0)));return o}
+function body0(i){const s=S[i],q=z(i),ok=q.ok||s.ok||s.t+' kontrolünde problem görülmemiştir.';
+if(s.kasa){const t=calc(i).kz.t,n=q.b?q.note.trim():'';return [t||(n?'':ok),n].filter(Boolean).join('\n')}
+if(!q.b)return ok;const o=calc(i);
+if(s.tpl=='et'){const a=[];if(o.ns[0])a.push('Etiket eksikliği kontrolünde '+o.ns[0]+' kalem;\n\n'+q.n1.trim()+'\n\nÜrünlerinin etiketi bulunmamaktadır.\nMs');if(o.ns[1])a.push('Fiyat hatası kontrolünde '+o.ns[1]+' kalem;\n\n'+q.n2.trim()+'\n\nÜrünlerinin fiyatı hatalıdır.');return a.join('\n\n')||ok}
+if(s.tpl=='sf'){const n=o.ns[0],m=o.ns[1],a=[];const ls=(q.note||'').split('\n').map(x=>x.trim().replace(/[,;.]+$/,'')).filter(Boolean).join(', ');if(n)a.push(s.lbl+' kontrolünde '+n+' kalem;'+(ls?' '+ls:'')+' ürünleri sıfırdır.');if(m)a.push((n?'':s.lbl+' kontrolünde ')+m+' kalem ürünün siparişi verilmemiştir.');return a.join(s.sep)||ok}
+if(s.pre)return s.pre+' '+o.ns[0]+' kalem;\n'+q.note.trim()+'\n\nürünler raftan kaldırılmıştır. Tutar '+(q.tutar||'-')+' TL dir.';
+const a=(s.c||[]).map((c,j)=>o.ns[j]?c.l+': '+o.ns[j]+' kalem;':'').filter(Boolean);
+return a.concat(q.note.trim()?[q.note.trim()]:[]).join('\n')||ok}
+const body=i=>{const r=body0(i),s=S[i];const w=s.who?(z(i).who||'').trim():'';return w?r+' ('+w+')':r};
+const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+function rich(){const dt=st.date.split('-').reverse().join('.');
+const blk=(t,sc,m,b,im)=>{const full=sc>=m,c=full?'#1f7a4d':'#b42318',tn=full?'#eaf6ef':'#fdeceb';
+return '<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0 0 10px;border:1px solid '+c+'"><tr><td bgcolor="'+c+'" style="background:'+c+';color:#ffffff;padding:8px 12px;font-weight:bold">'+esc(t)+'</td><td bgcolor="'+c+'" align="right" style="background:'+c+';color:#ffffff;padding:8px 12px;font-weight:bold;white-space:nowrap">'+fm(sc)+' / '+m+'</td></tr><tr><td colspan="2" bgcolor="'+tn+'" style="background:'+tn+';color:#1a1d21;padding:10px 12px;line-height:1.45">'+esc(b)+'</td></tr>'+(im&&im.length?'<tr><td colspan="2" bgcolor="'+tn+'" style="background:'+tn+';padding:0 12px 10px">'+im.map(d=>'<img src="'+d+'" width="260" style="width:260px;max-width:100%;height:auto;border-radius:6px;margin:4px 6px 0 0;vertical-align:top">').join('')+'</td></tr>':'')+'</table>'};
+const parts=S.map((x,i)=>blk(x.t,x.m-calc(i).d,x.m,body(i),pa(i))).join('');
+return '<div style="font-family:-apple-system,Helvetica,Arial,sans-serif;font-size:15px;color:#1a1d21"><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0 0 12px"><tr><td bgcolor="#14213d" style="background:#14213d;color:#ffffff;padding:12px;font-size:17px;font-weight:bold">'+esc(nm())+' Denetim Raporu<br><span style="font-size:13px;font-weight:normal">'+dt+'</span></td><td bgcolor="#14213d" align="right" style="background:#14213d;color:#ffffff;padding:12px;font-size:20px;font-weight:bold;white-space:nowrap">'+fm(T)+' / '+M+'</td></tr></table>'+parts+'</div>'}
+let P={};try{P=JSON.parse(localStorage.getItem('dn1p')||'{}')||{}}catch(e){}
+const saveP=()=>{try{localStorage.setItem('dn1p',JSON.stringify(P));return 1}catch(e){return 0}};
+const pa=i=>P[i]||(P[i]=[]);
+function rp(i){const el=document.querySelector('.cd[data-i="'+i+'"]');if(!el)return;const a=pa(i);el.querySelector('.tn').innerHTML=a.map((d,k)=>'<div class="th"><img src="'+d+'" alt="Fotoğraf '+(k+1)+'"><button data-a="pd" data-k="'+k+'" aria-label="Fotoğrafı sil">×</button></div>').join('');el.querySelector('.pc').textContent=a.length?a.length+' fotoğraf':''}
+function shrink(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,1280/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.6))};im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u})}
+const nm=()=>[st.code,st.store].map(x=>(x||'').trim()).filter(Boolean).join(' - ')||'Mağaza';
+let T=0,M=0;
+function rep(){T=0;M=0;const p=S.map((s,i)=>{const sc=s.m-calc(i).d;T+=sc;M+=s.m;return s.t+' ('+fm(sc)+'/'+s.m+')\n'+body(i)});
+return nm()+' Denetim Raporu\n'+st.date.split('-').reverse().join('.')+'\nToplam: '+fm(T)+'/'+M+'\n\n'+p.join('\n\n')}
+$('#list').innerHTML=S.map((s,i)=>'<section class="cd" data-i="'+i+'"><button class="hd" data-a="tg" aria-expanded="false"><span class="no">'+(i+1)+'</span><b>'+s.t+'<span class="pc"></span></b><span class="bg"></span><span class="chv" aria-hidden="true"></span></button><div class="bd">'+(K[i]?'<details class="kd" open><summary>Dikkat edilecekler</summary><ul class="kl">'+K[i].map(x=>'<li>'+x+'</li>').join('')+'</ul></details>':'')+'<div class="sg" role="group" aria-label="Durum"><button data-a="ok">Sorun yok</button><button data-a="bl">Bulgu var</button></div><div class="phw"><label class="btn g fb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Fotoğraf çek<input type="file" accept="image/*" capture="environment" class="fi" aria-label="Fotoğraf çek"></label><div class="tn"></div><div class="pm"></div></div><label class="lb oki">Rapora yazılacak cümle<textarea rows="2" data-f="ok"></textarea></label>'+(s.who?'<input data-f="who" placeholder="Personel adı ve saat (örn. Nida hanım 09:31)">':'')+(s.kasa?'<input data-f="sis" inputmode="decimal" placeholder="Sistem bakiyesi (TL)"><input data-f="def" inputmode="decimal" placeholder="Kasa defterinin bağlandığı tutar (TL)"><input data-f="say" inputmode="decimal" placeholder="Fiziki sayım (TL)"><div class="au"></div>':'')+'<div class="fd">'+
+(s.lines?'':(s.c||[]).map((c,j)=>c.src&&!c.man?'':'<div class="row"><span>'+c.l+' (kalem)</span><div class="st"><button data-a="cm" data-j="'+j+'">−</button><span data-n="'+j+'"></span><button data-a="cp" data-j="'+j+'">+</button></div></div>'+(c.man?'<textarea rows="4" data-f="'+c.src+'" placeholder="'+(c.ph||s.ph)+'"></textarea>':'')).join(''))+
+(s.ta||[{k:'note',ph:(s.ph||(s.pf?'Her bulguyu ayrı satıra yaz. Bilgi amaçlı satırın sonuna (bilgi) yaz, puan kırılmaz.':'Bulgu notları'))}]).map(t=>'<textarea rows="4" data-f="'+t.k+'" placeholder="'+t.ph+'"></textarea>').join('')+(s.tw?'<input data-f="tutar" inputmode="decimal" placeholder="Tutar (TL)">':'')+
+'<div class="row"><span>Kesinti düzeltme</span><div class="st"><button data-a="mm">−</button><span data-n="man"></span><button data-a="mp">+</button></div></div><div class="au"></div><div class="w"></div></div></div></section>').join('');
+function upd(){const out=rep();$('#out').value=out;clearTimeout(upd.t);upd.t=setTimeout(()=>{$('#pv').innerHTML=rich()},250);$('#tot').textContent=fm(T)+' / '+M;{const lost=S.filter((x,i)=>calc(i).d>0).length;$('#hs').textContent=fm(T);$('#hm').textContent='/ '+M;$('#hn').textContent=lost?lost+' bölümde puan kırıldı':'Puan kırılan bölüm yok';$('#hp').style.width=(M?T/M*100:0)+'%'}
+document.querySelectorAll('.cd').forEach(el=>{const i=+el.dataset.i,q=z(i),o=calc(i),s=S[i];
+el.classList.toggle('b',!!q.b);el.querySelector('[data-a=ok]').classList.toggle('on',!q.b);el.querySelector('[data-a=bl]').classList.toggle('on',!!q.b);
+el.querySelector('.bg').textContent=fm(s.m-o.d)+'/'+s.m;el.classList.toggle('lo',o.d>0);
+el.querySelectorAll('[data-n]').forEach(n=>n.textContent=n.dataset.n=='man'?fm(Math.max(0,+q.man||0)):(o.ns[n.dataset.n]!==undefined?o.ns[n.dataset.n]:(+q.c[n.dataset.n]||0)));
+el.querySelector('.au').textContent=s.kasa?(o.kz&&o.kz.n?'Otomatik kesinti: '+fm(o.kz.d)+' ('+o.kz.n+')':''):(s.pf&&q.b?'Otomatik kesinti: '+fm(o.a)+' ('+o.k+' bulgu × '+fm(s.pf)+')':'');
+el.querySelector('.w').innerHTML=o.w.join('<br>')});
+const sub='Mağaza Denetim Raporu - '+nm()+' - '+st.date.split('-').reverse().join('.');
+$('#mlf').href='mailto:'+MAIL+'?subject='+encodeURIComponent(sub);
+try{localStorage.setItem('dn1',JSON.stringify(st))}catch(e){}}
+$('#store').value=st.store;$('#code').value=(st.code||'').replace(/^5/,'').replace(/\D/g,'').slice(0,3);$('#code').oninput=e=>{const v=e.target.value.replace(/\D/g,'').slice(0,3);if(v!==e.target.value)e.target.value=v;st.code=v?'5'+v:'';upd()};$('#date').value=st.date;
+
+function sv(){document.querySelectorAll('.cd').forEach(el=>{const i=+el.dataset.i,q=z(i);el.querySelectorAll('[data-f]').forEach(e=>{const k=e.dataset.f;e.value=k=='ok'?(q.ok||S[i].ok):(q[k]||'')})})}sv();
+$('#store').oninput=e=>{st.store=e.target.value;upd()};
+$('#date').oninput=e=>{st.date=e.target.value||st.date;upd()};
+$('#list').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const el=b.closest('.cd'),i=+el.dataset.i,q=z(i),a=b.dataset.a,j=b.dataset.j;
+if(a=='pd'){pa(i).splice(+b.dataset.k,1);saveP();rp(i);upd();return}
+if(a=='tg'){el.classList.toggle('op');b.setAttribute('aria-expanded',el.classList.contains('op'));return}
+if(a=='ok')q.b=0;if(a=='bl')q.b=1;
+if(a=='cm'||a=='cp'){const cur=calc(i).ns[j];q.c[j]=Math.max(0,(cur!==undefined?cur:(+q.c[j]||0))+(a=='cp'?1:-1))}
+if(a=='mm'||a=='mp'){const mv=+q.man||0;q.man=0;const base=calc(i).d;q.man=Math.max(0,Math.min(S[i].m-base,mv+(a=='mp'?.5:-.5)))}
+upd()});
+$('#list').addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;z(+e.target.closest('.cd').dataset.i)[f]=e.target.value;upd()});
+$('#list').addEventListener('change',async e=>{if(!e.target.classList.contains('fi'))return;const el=e.target.closest('.cd'),i=+el.dataset.i,fs=[...e.target.files],m=el.querySelector('.pm');e.target.value='';m.textContent='';
+for(const f of fs){try{pa(i).push(await shrink(f))}catch(x){m.textContent='Fotoğraf okunamadı, tekrar dene.'}}
+if(!saveP())m.textContent='Telefonda yer kalmadı: bu fotoğraflar sayfa kapanınca kaybolabilir. Raporu gönderip sıfırla.';rp(i);upd()});
+S.forEach((x,i)=>rp(i));
+async function copyRep(){const h=rich(),tx=$('#out').value;let ok=0;
+try{await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([h],{type:'text/html'}),'text/plain':new Blob([tx],{type:'text/plain'})})]);ok=1}catch(x){}
+if(!ok){try{const r=document.createRange();r.selectNodeContents($('#pv'));const g=getSelection();g.removeAllRanges();g.addRange(r);ok=document.execCommand('copy');g.removeAllRanges()}catch(x){}}
+$('#cp').textContent=ok?'Kopyalandı ✓':'Kopyalanamadı';setTimeout(()=>$('#cp').textContent='Kopyala',1500);return ok}
+$('#cp').onclick=()=>{copyRep()};
+$('#ml').onclick=()=>{copyRep()};
+function demoPic(t,h){const c=document.createElement('canvas');c.width=960;c.height=720;const g=c.getContext('2d');
+const gr=g.createLinearGradient(0,0,0,720);gr.addColorStop(0,'hsl('+h+',45%,72%)');gr.addColorStop(1,'hsl('+h+',40%,42%)');g.fillStyle=gr;g.fillRect(0,0,960,720);
+g.fillStyle='rgba(255,255,255,.35)';for(let r=0;r<4;r++){g.fillRect(60,120+r*140,840,14);for(let k=0;k<9;k++){g.fillStyle='hsla('+((h+k*37)%360)+',55%,'+(45+(k%3)*10)+'%,.9)';g.fillRect(70+k*92,40+r*140,70,80)}g.fillStyle='rgba(255,255,255,.35)'}
+g.fillStyle='rgba(16,34,58,.78)';g.fillRect(0,560,960,160);g.fillStyle='#fff';g.font='600 30px Inter,Arial,sans-serif';g.fillText('ÖRNEK FOTOĞRAF',40,610);g.font='600 46px Inter,Arial,sans-serif';g.fillText(t,40,675);
+return c.toDataURL('image/jpeg',.6)}
+function demo(){const D={0:{b:1,note:'Cam afişleri güncel değil\nHaftalık aksiyon ürünleri kasa bölgesinde sergilenmiyor'},
+1:{b:1,note:'Deterjan reyonu planograma uygun değil\nSatış alanında olması gereken su paketleri depoda bekliyor\nKasa üzerinde soğuk zincir ürün satışı yapılıyor'},
+2:{b:1,note:'Tezgah ayıklaması yapılmamış, bozuk domatesler tezgahta\nZemin ve raf temizliği yapılmamış'},
+3:{b:1,note:'Alışveriş arabaları kirli\nSevkiyat paleti satış alanında bekliyor\nBoş koliler reyon önünde bırakılmış'},
+4:{b:1,n1:'Çikolatalı gofret\nTam yağlı süt 1 L\nKetçap 600 g\nSu 1,5 L\nYulaflı bisküvi',n2:'Toz şeker 3 kg\nAyçiçek yağı 5 L'},
+5:{b:1,note:'Ön cephe camları kirli\nEkmek dolabı kirli\nSütlük dolabı tabanında süt lekesi\nReyon rafları tozlu'},
+6:{b:1,note:'1023478 5 adet tavuk bonfile 17.12\n1024082 2 adet kazandibi 17.12\n1019935 3 adet beyaz peynir 18.12\n1031207 1 adet yoğurt 2 kg 19.12',tutar:'640'},
+7:{b:1,note:'Ezik muz 2 kg\nBozuk domates 3 kg\nYırtık paket makarna\nŞişmiş konserve\nKırık yumurta 1 koli',tutar:'310'},
+8:{b:1,note:'Sabah ekmek sevkiyatı 10:15’te gelmiş'},
+9:{b:1,note:'Yufka 5li\nMozaik pasta\nKıbrıs tatlısı\nKazandibi\nTrileçe',sip:'Kadife tatlı\nSupangle\nKazandibi'},
+10:{b:1,note:'Antrikot\nBiftek\nKöfte hamburger\nKöfte ızgara\nBut\nGöğüs',sip:'Kuşbaşı'},
+11:{b:1,note:'Domates\nSalatalık\nLimon\nMaydanoz\nMuz',sip:'Domates\nLimon\nMaydanoz'},
+12:{b:1,c:[4]},
+13:{b:1,note:'Depo zemininde dağınık koliler\nÜrünler zemine temas ediyor\nMutfak tezgahı kirli\nOfiste fişi kesilmiş içecek tüketilmiş (bilgi)'},
+14:{b:1,note:'Bir kasiyer kurumsal yelek giymiyor'},
+15:{b:1,note:'Karşılama uğurlama prosedürü uygulanmıyor\nSıcak satış önerisi yapılmıyor',who:'Nida hanım 09:31'},
+17:{b:1,note:'Grup motoru kafesi kilitli değil\nDolap dereceleri kasiyer defterine işlenmemiş'},
+19:{b:1,note:'Kettle altında koli ile yükseltme yapılmış\nİlk yardım çantasında eksik malzeme var'},
+21:{sis:'5000',def:'5000',say:'4600'},
+22:{b:1,note:'Havuz dolap verimli kullanılmıyor\nManav envanter sayımı geçen hafta yapılmış (bilgi)'}};
+st={store:'Örnek Mağaza',code:'5123',date:today(),s:{}};
+for(const k in D)st.s[k]=Object.assign({b:0,c:[],note:'',tutar:'',man:0},D[k]);
+P={3:[demoPic('Genel düzen · palet',210)],4:[demoPic('Etiket eksik · gofret',30)],6:[demoPic('SKT · tavuk bonfile',0),demoPic('SKT · kazandibi',45)],7:[demoPic('Nitelik · domates',350)],13:[demoPic('Depo · dağınık koliler',25)]};
+const ok=saveP();$('#store').value=st.store;$('#code').value='123';$('#date').value=st.date;sv();S.forEach((x,i)=>rp(i));
+document.querySelectorAll('.cd').forEach(e=>{e.classList.remove('op');e.querySelector('.hd').setAttribute('aria-expanded','false')});upd();window.scrollTo(0,0);
+if(!ok)document.querySelector('.cd[data-i="6"] .pm').textContent='Örnek fotoğraflar kaydedilemedi, sayfa kapanınca kaybolur.'}
+let act=null;function ask(t,p,b,f){$('#mt').textContent=t;$('#mp').textContent=p;$('#my').textContent=b;act=f;$('#md').hidden=false}
+$('#rs').onclick=()=>ask('Sıfırlansın mı?','Mağaza adı, kodu, fotoğraflar ve tüm başlıklara yazdıkların silinecek, tarih bugüne döner. Bu işlem geri alınamaz.','Evet, sıfırla',reset);
+$('#dm').onclick=()=>ask('Örnek rapor doldurulsun mu?','Şu an yazılı olan her şeyin yerine test için örnek bulgular ve fotoğraflar gelecek. Gerçek bir raporun varsa önce onu gönder.','Evet, doldur',demo);
+$('#mn').onclick=()=>{$('#md').hidden=true};
+$('#md').addEventListener('click',e=>{if(e.target.id=='md')$('#md').hidden=true});
+$('#my').onclick=()=>{const f=act;act=null;$('#md').hidden=true;f&&f()};
+function reset(){st.s={};st.store='';st.code='';st.date=today();$('#store').value='';$('#code').value='';P={};saveP();S.forEach((x,i)=>rp(i));$('#date').value=st.date;sv();document.querySelectorAll('.cd').forEach(e=>{e.classList.remove('op');e.querySelector('.hd').setAttribute('aria-expanded','false')});$('#md').hidden=true;upd();window.scrollTo(0,0)};
+upd();
+</script></body></html>
